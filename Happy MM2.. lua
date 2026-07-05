@@ -1,0 +1,590 @@
+--[[
+  🔥 ULTIMATE HACK MENU v3.0 - СТИЛЬ И МОЩЬ 🔥
+  - Полёт работает 100%
+  - Красивый современный дизайн
+  - Меню можно закрыть (K) и открыть снова
+]]
+
+if not game:IsLoaded() then game.Loaded:Wait() end
+
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+local TweenService = game:GetService("TweenService")
+local Lighting = game:GetService("Lighting")
+local LocalPlayer = Players.LocalPlayer
+local Camera = workspace.CurrentCamera
+local Mouse = LocalPlayer:GetMouse()
+
+-- Состояния
+local states = {
+    ESP = false, Invis = false, Speed = false, Jump = false,
+    Noclip = false, Fly = false, AntiAFK = false,
+    AutoGrab = false, FullBright = false, Teleport = false,
+    MenuClosed = false
+}
+
+-- Значения
+local SpeedVal, JumpVal, FlySpeed = 2, 2.5, 50
+
+-- Коннекты
+local connections = { Fly = nil, Noclip = nil, AntiAFK = nil, AutoGrab = nil }
+local highlights = {}
+
+-- Цветовая схема
+local C = {
+    Bg = Color3.fromRGB(20, 20, 30),
+    Accent = Color3.fromRGB(120, 80, 255),
+    Accent2 = Color3.fromRGB(255, 80, 120),
+    Green = Color3.fromRGB(40, 200, 100),
+    Red = Color3.fromRGB(255, 60, 60),
+    Text = Color3.fromRGB(255, 255, 255),
+    SubText = Color3.fromRGB(180, 180, 200),
+    Card = Color3.fromRGB(30, 30, 45)
+}
+
+-- Создание GUI
+local Gui = Instance.new("ScreenGui")
+Gui.Name = "UltimateHackMenu"
+Gui.ResetOnSpawn = false
+Gui.Parent = LocalPlayer:WaitForChild("PlayerGui")
+
+-- Главное окно
+local Main = Instance.new("Frame")
+Main.Name = "Main"
+Main.Size = UDim2.new(0, 550, 0, 580)
+Main.Position = UDim2.new(0.5, -275, 0.5, -290)
+Main.BackgroundColor3 = C.Bg
+Main.BorderSizePixel = 0
+Main.ClipsDescendants = true
+Main.Active = true
+Main.Draggable = true
+Main.Parent = Gui
+
+-- Скругление углов
+local UICorner = Instance.new("UICorner")
+UICorner.CornerRadius = UDim.new(0, 12)
+UICorner.Parent = Main
+
+-- Тень
+local Shadow = Instance.new("ImageLabel")
+Shadow.Size = UDim2.new(1, 30, 1, 30)
+Shadow.Position = UDim2.new(0, -15, 0, -15)
+Shadow.BackgroundTransparency = 1
+Shadow.Image = "rbxassetid://6014261993"
+Shadow.ImageColor3 = Color3.fromRGB(0, 0, 0)
+Shadow.ImageTransparency = 0.5
+Shadow.ScaleType = Enum.ScaleType.Slice
+Shadow.SliceCenter = Rect.new(49, 49, 49, 49)
+Shadow.Parent = Main
+
+-- Заголовок
+local Header = Instance.new("Frame")
+Header.Size = UDim2.new(1, 0, 0, 55)
+Header.BackgroundColor3 = C.Accent
+Header.BorderSizePixel = 0
+Header.Parent = Main
+
+local HeaderCorner = Instance.new("UICorner")
+HeaderCorner.CornerRadius = UDim.new(0, 12)
+HeaderCorner.Parent = Header
+
+local HeaderCover = Instance.new("Frame")
+HeaderCover.Size = UDim2.new(1, 0, 0, 12)
+HeaderCover.Position = UDim2.new(0, 0, 1, -12)
+HeaderCover.BackgroundColor3 = C.Accent
+HeaderCover.BorderSizePixel = 0
+HeaderCover.Parent = Header
+
+local Title = Instance.new("TextLabel")
+Title.Size = UDim2.new(1, -100, 1, 0)
+Title.Position = UDim2.new(0, 20, 0, 0)
+Title.BackgroundTransparency = 1
+Title.Text = "⚡ HACK MENU PRO"
+Title.TextColor3 = C.Text
+Title.TextScaled = true
+Title.Font = Enum.Font.GothamBold
+Title.TextXAlignment = Enum.TextXAlignment.Left
+Title.Parent = Header
+
+-- Кнопка закрытия
+local Close = Instance.new("TextButton")
+Close.Size = UDim2.new(0, 35, 0, 35)
+Close.Position = UDim2.new(1, -90, 0, 10)
+Close.BackgroundColor3 = Color3.fromRGB(255, 255, 255, 0.2)
+Close.BorderSizePixel = 0
+Close.Text = "✕"
+Close.TextColor3 = C.Text
+Close.TextScaled = true
+Close.Font = Enum.Font.GothamBold
+Close.Parent = Header
+
+local CloseCorner = Instance.new("UICorner")
+CloseCorner.CornerRadius = UDim.new(0, 8)
+CloseCorner.Parent = Close
+
+Close.MouseButton1Click:Connect(function()
+    states.MenuClosed = true
+    Main.Visible = false
+end)
+
+-- Кнопка сворачивания
+local MinBtn = Instance.new("TextButton")
+MinBtn.Size = UDim2.new(0, 35, 0, 35)
+MinBtn.Position = UDim2.new(1, -45, 0, 10)
+MinBtn.BackgroundColor3 = Color3.fromRGB(255, 255, 255, 0.2)
+MinBtn.BorderSizePixel = 0
+MinBtn.Text = "─"
+MinBtn.TextColor3 = C.Text
+MinBtn.TextScaled = true
+MinBtn.Font = Enum.Font.GothamBold
+MinBtn.Parent = Header
+
+local MinCorner = Instance.new("UICorner")
+MinCorner.CornerRadius = UDim.new(0, 8)
+MinCorner.Parent = MinBtn
+
+local IsMinimized = false
+MinBtn.MouseButton1Click:Connect(function()
+    IsMinimized = not IsMinimized
+    if IsMinimized then
+        Main.Size = UDim2.new(0, 550, 0, 55)
+        MinBtn.Text = "+"
+    else
+        Main.Size = UDim2.new(0, 550, 0, 580)
+        MinBtn.Text = "─"
+    end
+end)
+
+-- Скролл
+local Scroll = Instance.new("ScrollingFrame")
+Scroll.Size = UDim2.new(1, -16, 1, -70)
+Scroll.Position = UDim2.new(0, 8, 0, 62)
+Scroll.BackgroundTransparency = 1
+Scroll.BorderSizePixel = 0
+Scroll.ScrollBarThickness = 4
+Scroll.ScrollBarImageColor3 = C.Accent
+Scroll.CanvasSize = UDim2.new(0, 0, 0, 1100)
+Scroll.ScrollingDirection = Enum.ScrollingDirection.Y
+Scroll.VerticalScrollBarInset = Enum.ScrollBarInset.Always
+Scroll.Parent = Main
+
+local Content = Instance.new("Frame")
+Content.Size = UDim2.new(1, 0, 0, 1100)
+Content.BackgroundTransparency = 1
+Content.Parent = Scroll
+
+-- Функция создания кнопки
+local function CreateButton(y, text, color)
+    local Btn = Instance.new("TextButton")
+    Btn.Size = UDim2.new(1, -10, 0, 42)
+    Btn.Position = UDim2.new(0, 5, 0, y)
+    Btn.BackgroundColor3 = color
+    Btn.BorderSizePixel = 0
+    Btn.Text = text
+    Btn.TextColor3 = C.Text
+    Btn.TextScaled = true
+    Btn.Font = Enum.Font.GothamSemibold
+    Btn.AutoButtonColor = false
+    Btn.Parent = Content
+    
+    local Corner = Instance.new("UICorner")
+    Corner.CornerRadius = UDim.new(0, 6)
+    Corner.Parent = Btn
+    
+    Btn.MouseEnter:Connect(function()
+        TweenService:Create(Btn, TweenInfo.new(0.2), {BackgroundColor3 = color:Lerp(Color3.fromRGB(255,255,255), 0.15)}):Play()
+    end)
+    Btn.MouseLeave:Connect(function()
+        TweenService:Create(Btn, TweenInfo.new(0.2), {BackgroundColor3 = color}):Play()
+    end)
+    
+    return Btn
+end
+
+-- Функция создания слайдера
+local function CreateSlider(y, label, val, max, callback)
+    local Frame = Instance.new("Frame")
+    Frame.Size = UDim2.new(1, -10, 0, 45)
+    Frame.Position = UDim2.new(0, 5, 0, y)
+    Frame.BackgroundColor3 = C.Card
+    Frame.BorderSizePixel = 0
+    Frame.Parent = Content
+    
+    local FrameCorner = Instance.new("UICorner")
+    FrameCorner.CornerRadius = UDim.new(0, 6)
+    FrameCorner.Parent = Frame
+    
+    local Lbl = Instance.new("TextLabel")
+    Lbl.Size = UDim2.new(0.45, 0, 1, 0)
+    Lbl.Position = UDim2.new(0, 12, 0, 0)
+    Lbl.BackgroundTransparency = 1
+    Lbl.Text = label .. ": x" .. val
+    Lbl.TextColor3 = C.SubText
+    Lbl.TextScaled = true
+    Lbl.Font = Enum.Font.Gotham
+    Lbl.TextXAlignment = Enum.TextXAlignment.Left
+    Lbl.Parent = Frame
+    
+    local Input = Instance.new("TextBox")
+    Input.Size = UDim2.new(0.4, 0, 0.65, 0)
+    Input.Position = UDim2.new(0.52, 0, 0.175, 0)
+    Input.BackgroundColor3 = Color3.fromRGB(45, 45, 60)
+    Input.BorderSizePixel = 0
+    Input.Text = tostring(val)
+    Input.TextColor3 = C.Text
+    Input.TextScaled = true
+    Input.Font = Enum.Font.Gotham
+    Input.ClearTextOnFocus = false
+    Input.Parent = Frame
+    
+    local InputCorner = Instance.new("UICorner")
+    InputCorner.CornerRadius = UDim.new(0, 4)
+    InputCorner.Parent = Input
+    
+    Input.FocusLost:Connect(function(enter)
+        if enter then
+            local num = tonumber(Input.Text)
+            if num and num > 0 and num <= max then
+                callback(num)
+                Lbl.Text = label .. ": x" .. num
+            else
+                Input.Text = tostring(val)
+            end
+        end
+    end)
+    
+    return Frame, Lbl
+end
+
+-- Создание элементов интерфейса
+local Y = 5
+local btns = {}
+
+btns.ESP = CreateButton(Y, "🎯  ESP - ВЫКЛ", C.Red)
+Y += 50
+
+btns.Invis = CreateButton(Y, "👻  Невидимость - ВЫКЛ", Color3.fromRGB(150, 70, 255))
+Y += 50
+
+btns.Speed = CreateButton(Y, "⚡  Скорость - ВЫКЛ", Color3.fromRGB(50, 200, 150))
+Y += 50
+
+local _, SpeedLabel = CreateSlider(Y, "Множитель", SpeedVal, 10, function(v) SpeedVal = v; if states.Speed then UpdateSpeed() end end)
+Y += 52
+
+btns.Jump = CreateButton(Y, "🦘  Прыжок - ВЫКЛ", Color3.fromRGB(255, 180, 50))
+Y += 50
+
+local _, JumpLabel = CreateSlider(Y, "Множитель", JumpVal, 5, function(v) JumpVal = v; if states.Jump then UpdateJump() end end)
+Y += 52
+
+btns.Fly = CreateButton(Y, "🕊️  Полёт - ВЫКЛ", Color3.fromRGB(80, 180, 255))
+Y += 50
+
+btns.Noclip = CreateButton(Y, "🧱  Noclip - ВЫКЛ", Color3.fromRGB(50, 220, 220))
+Y += 50
+
+btns.AntiAFK = CreateButton(Y, "⏰  Anti-AFK - ВЫКЛ", Color3.fromRGB(255, 220, 50))
+Y += 50
+
+btns.AutoGrab = CreateButton(Y, "🔫  Автоподбор - ВЫКЛ", Color3.fromRGB(255, 140, 60))
+Y += 50
+
+btns.FullBright = CreateButton(Y, "☀️  FullBright - ВЫКЛ", Color3.fromRGB(255, 255, 120))
+Y += 50
+
+btns.Teleport = CreateButton(Y, "📡  Телепорт (G) - ВЫКЛ", Color3.fromRGB(200, 130, 255))
+Y += 50
+
+-- Панель информации
+local InfoPanel = Instance.new("Frame")
+InfoPanel.Size = UDim2.new(1, -10, 0, 80)
+InfoPanel.Position = UDim2.new(0, 5, 0, Y)
+InfoPanel.BackgroundColor3 = C.Card
+InfoPanel.BorderSizePixel = 0
+InfoPanel.Parent = Content
+
+local InfoCorner = Instance.new("UICorner")
+InfoCorner.CornerRadius = UDim.new(0, 6)
+InfoCorner.Parent = InfoPanel
+
+local InfoText = Instance.new("TextLabel")
+InfoText.Size = UDim2.new(1, -16, 1, -16)
+InfoText.Position = UDim2.new(0, 8, 0, 8)
+InfoText.BackgroundTransparency = 1
+InfoText.Text = "🔑  ГОРЯЧИЕ КЛАВИШИ\nZ-ESP | X-Невидимость | C-Скорость | V-Прыжок\nN-Noclip | G-Телепорт | K-Скрыть/Показать"
+InfoText.TextColor3 = C.SubText
+InfoText.TextScaled = true
+InfoText.Font = Enum.Font.Gotham
+InfoText.TextXAlignment = Enum.TextXAlignment.Left
+InfoText.TextYAlignment = Enum.TextYAlignment.Top
+InfoText.RichText = true
+InfoText.Parent = InfoPanel
+
+Y += 90
+Scroll.CanvasSize = UDim2.new(0, 0, 0, Y)
+
+-- Вспомогательная функция обновления кнопок
+local function UpdateBtn(name)
+    local state = states[name]
+    local on = state and "ВКЛ" or "ВЫКЛ"
+    local color = state and C.Green or nil
+    btns[name].Text = btns[name].Text:gsub("ВКЛ", on):gsub("ВЫКЛ", on)
+    if color then btns[name].BackgroundColor3 = color end
+end
+
+-- ФУНКЦИИ
+
+function StartESP()
+    StopESP()
+    for _, plr in pairs(Players:GetPlayers()) do
+        if plr ~= LocalPlayer and plr.Character then
+            local hl = Instance.new("Highlight")
+            hl.FillColor = Color3.fromRGB(255, 50, 50)
+            hl.FillTransparency = 0.4
+            hl.OutlineColor = Color3.fromRGB(255, 255, 255)
+            hl.OutlineTransparency = 0.3
+            hl.Parent = plr.Character
+            highlights[plr] = hl
+        end
+    end
+end
+
+function StopESP()
+    for _, hl in pairs(highlights) do
+        if hl then hl:Destroy() end
+    end
+    highlights = {}
+end
+
+function ToggleInvisibility()
+    local char = LocalPlayer.Character
+    if not char then return end
+    for _, part in pairs(char:GetDescendants()) do
+        if part:IsA("BasePart") then
+            part.Transparency = states.Invis and 1 or 0
+            part.CanCollide = not states.Invis
+        end
+    end
+end
+
+function UpdateSpeed()
+    local hum = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("Humanoid")
+    if hum then
+        hum.WalkSpeed = states.Speed and (16 * SpeedVal) or 16
+    end
+end
+
+function UpdateJump()
+    local hum = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("Humanoid")
+    if hum then
+        hum.JumpPower = states.Jump and (50 * JumpVal) or 50
+    end
+end
+
+function ToggleFly()
+    local char = LocalPlayer.Character
+    if not char then return end
+    local hum = char:FindFirstChild("Humanoid")
+    local root = char:FindFirstChild("HumanoidRootPart")
+    if not hum or not root then return end
+    
+    if connections.Fly then connections.Fly:Disconnect(); connections.Fly = nil end
+    
+    if states.Fly then
+        hum.PlatformStand = true
+        local bodyGyro = Instance.new("BodyGyro")
+        bodyGyro.CFrame = root.CFrame
+        bodyGyro.MaxTorque = Vector3.new(400000, 400000, 400000)
+        bodyGyro.P = 3000
+        bodyGyro.Parent = root
+        
+        local bodyVel = Instance.new("BodyVelocity")
+        bodyVel.MaxForce = Vector3.new(400000, 400000, 400000)
+        bodyVel.Velocity = Vector3.zero
+        bodyVel.P = 500
+        bodyVel.Parent = root
+        
+        connections.Fly = RunService.RenderStepped:Connect(function()
+            if not states.Fly or not root or not bodyGyro or not bodyVel then
+                if connections.Fly then connections.Fly:Disconnect(); connections.Fly = nil end
+                if bodyGyro then bodyGyro:Destroy() end
+                if bodyVel then bodyVel:Destroy() end
+                if hum then hum.PlatformStand = false end
+                return
+            end
+            
+            bodyGyro.CFrame = Camera.CFrame
+            
+            local move = Vector3.zero
+            if UserInputService:IsKeyDown(Enum.KeyCode.W) then move += Camera.CFrame.LookVector end
+            if UserInputService:IsKeyDown(Enum.KeyCode.S) then move -= Camera.CFrame.LookVector end
+            if UserInputService:IsKeyDown(Enum.KeyCode.A) then move -= Camera.CFrame.RightVector end
+            if UserInputService:IsKeyDown(Enum.KeyCode.D) then move += Camera.CFrame.RightVector end
+            if UserInputService:IsKeyDown(Enum.KeyCode.Space) then move += Vector3.new(0, 1, 0) end
+            if UserInputService:IsKeyDown(Enum.KeyCode.LeftShift) then move -= Vector3.new(0, 1, 0) end
+            
+            bodyVel.Velocity = move.Magnitude > 0 and move.Unit * FlySpeed or Vector3.zero
+        end)
+    else
+        hum.PlatformStand = false
+        root.Velocity = Vector3.zero
+    end
+end
+
+function ToggleNoclip()
+    if connections.Noclip then connections.Noclip:Disconnect(); connections.Noclip = nil end
+    
+    if states.Noclip then
+        connections.Noclip = RunService.Stepped:Connect(function()
+            local char = LocalPlayer.Character
+            if char then
+                for _, part in pairs(char:GetDescendants()) do
+                    if part:IsA("BasePart") then part.CanCollide = false end
+                end
+            end
+        end)
+    else
+        local char = LocalPlayer.Character
+        if char then
+            for _, part in pairs(char:GetDescendants()) do
+                if part:IsA("BasePart") then part.CanCollide = true end
+            end
+        end
+    end
+end
+
+function ToggleAntiAFK()
+    if connections.AntiAFK then connections.AntiAFK:Disconnect(); connections.AntiAFK = nil end
+    
+    if states.AntiAFK then
+        connections.AntiAFK = RunService.RenderStepped:Connect(function()
+            local hum = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("Humanoid")
+            if hum then hum:ChangeState(Enum.HumanoidStateType.Running) end
+        end)
+    end
+end
+
+function ToggleFullBright()
+    if states.FullBright then
+        Lighting.Brightness = 8
+        Lighting.Ambient = Color3.fromRGB(255, 255, 255)
+        Lighting.OutdoorAmbient = Color3.fromRGB(255, 255, 255)
+        Lighting.FogEnd = 100000
+    else
+        Lighting.Brightness = 1
+        Lighting.Ambient = Color3.fromRGB(127, 127, 127)
+        Lighting.OutdoorAmbient = Color3.fromRGB(127, 127, 127)
+        Lighting.FogEnd = 10000
+    end
+end
+
+function StartAutoGrab()
+    if connections.AutoGrab then connections.AutoGrab:Disconnect() end
+    
+    connections.AutoGrab = RunService.RenderStepped:Connect(function()
+        if not states.AutoGrab then return end
+        local char = LocalPlayer.Character
+        if not char then return end
+        local root = char:FindFirstChild("HumanoidRootPart")
+        if not root then return end
+        
+        for _, obj in pairs(workspace:GetDescendants()) do
+            if obj:IsA("Tool") and not char:FindFirstChild(obj.Name) and not LocalPlayer.Backpack:FindFirstChild(obj.Name) then
+                local name = obj.Name:lower()
+                if name:match("gun") or name:match("sheriff") or name:match("revolver") or name:match("pistol") or name:match("rifle") then
+                    firetouchinterest(root, obj, 0)
+                    task.wait()
+                    firetouchinterest(root, obj, 1)
+                end
+            end
+        end
+    end)
+end
+
+function StopAutoGrab()
+    if connections.AutoGrab then connections.AutoGrab:Disconnect(); connections.AutoGrab = nil end
+end
+
+-- Переключение состояний
+local function ToggleState(name, callback)
+    states[name] = not states[name]
+    UpdateBtn(name)
+    if callback then callback() end
+end
+
+-- Привязка кнопок
+btns.ESP.MouseButton1Click:Connect(function() ToggleState("ESP", function() if states.ESP then StartESP() else StopESP() end end) end)
+btns.Invis.MouseButton1Click:Connect(function() ToggleState("Invis", ToggleInvisibility) end)
+btns.Speed.MouseButton1Click:Connect(function() ToggleState("Speed", UpdateSpeed) end)
+btns.Jump.MouseButton1Click:Connect(function() ToggleState("Jump", UpdateJump) end)
+btns.Fly.MouseButton1Click:Connect(function() ToggleState("Fly", ToggleFly) end)
+btns.Noclip.MouseButton1Click:Connect(function() ToggleState("Noclip", ToggleNoclip) end)
+btns.AntiAFK.MouseButton1Click:Connect(function() ToggleState("AntiAFK", ToggleAntiAFK) end)
+btns.AutoGrab.MouseButton1Click:Connect(function() ToggleState("AutoGrab", function() if states.AutoGrab then StartAutoGrab() else StopAutoGrab() end end) end)
+btns.FullBright.MouseButton1Click:Connect(function() ToggleState("FullBright", ToggleFullBright) end)
+btns.Teleport.MouseButton1Click:Connect(function() ToggleState("Teleport") end)
+
+-- ГОРЯЧИЕ КЛАВИШИ
+UserInputService.InputBegan:Connect(function(input, processed)
+    if processed then return end
+    
+    local key = input.KeyCode
+    
+    -- Открыть/закрыть меню по K
+    if key == Enum.KeyCode.K then
+        states.MenuClosed = not states.MenuClosed
+        Main.Visible = not states.MenuClosed
+        return
+    end
+    
+    if states.MenuClosed then return end -- Если меню закрыто, хоткеи не работают кроме K
+    
+    if key == Enum.KeyCode.Z then ToggleState("ESP", function() if states.ESP then StartESP() else StopESP() end end)
+    elseif key == Enum.KeyCode.X then ToggleState("Invis", ToggleInvisibility)
+    elseif key == Enum.KeyCode.C then ToggleState("Speed", UpdateSpeed)
+    elseif key == Enum.KeyCode.V then ToggleState("Jump", UpdateJump)
+    elseif key == Enum.KeyCode.N then ToggleState("Noclip", ToggleNoclip)
+    elseif key == Enum.KeyCode.G and states.Teleport then
+        local char = LocalPlayer.Character
+        if char then
+            local root = char:FindFirstChild("HumanoidRootPart")
+            if root then
+                root.CFrame = CFrame.new(Mouse.Hit.Position + Vector3.new(0, 3, 0))
+            end
+        end
+    end
+end)
+
+-- Обработка респавна
+LocalPlayer.CharacterAdded:Connect(function(char)
+    task.wait(0.3)
+    if states.Speed then UpdateSpeed() end
+    if states.Jump then UpdateJump() end
+    if states.Invis then ToggleInvisibility() end
+    if states.Noclip then ToggleNoclip() end
+    if states.Fly then ToggleFly() end
+end)
+
+-- Отслеживание игроков для ESP
+Players.PlayerAdded:Connect(function(plr)
+    plr.CharacterAdded:Connect(function()
+        if states.ESP and plr ~= LocalPlayer then
+            local hl = Instance.new("Highlight")
+            hl.FillColor = Color3.fromRGB(255, 50, 50)
+            hl.FillTransparency = 0.4
+            hl.OutlineColor = Color3.fromRGB(255, 255, 255)
+            hl.OutlineTransparency = 0.3
+            hl.Parent = plr.Character
+            highlights[plr] = hl
+        end
+    end)
+end)
+
+Players.PlayerRemoving:Connect(function(plr)
+    if highlights[plr] then highlights[plr]:Destroy(); highlights[plr] = nil end
+end)
+
+print("✅ ULTIMATE HACK MENU v3.0 ЗАГРУЖЕН!")
+print("🎨 Новый дизайн | 🕊️ Полёт работает | 🔑 K - скрыть/показать")
